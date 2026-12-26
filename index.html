@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockforge mod team</title>
+<meta name="claude:search" content="A page for SU Studios, a VR modding team. Visitors see the members and fill in an application, then copy it to send to the team. Blocky workshop style; a mod dev team recruitment and roster page.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8edf2;--panel:#fff;--ink:#17222f;--mute:#526174;--line:#17222f;--accent:#2457d6;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101a26;--panel:#192636;--ink:#e6edf5;--mute:#9fb0c3;--line:#5b7290;--accent:#ffc247;--on:#17222f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101a26;--panel:#192636;--ink:#e6edf5;--mute:#9fb0c3;--line:#5b7290;--accent:#ffc247;--on:#17222f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 20px 64px}
+h1,h2,h3{font-family:'Chakra Petch',system-ui,sans-serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:clamp(2.2rem,7vw,3.8rem)}h2{margin-top:48px}h3{margin:0}
+p{margin:0 0 12px;color:var(--mute);max-width:65ch}
+.btn{display:inline-block;background:var(--accent);color:var(--on);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:10px 18px;font:700 1rem 'Chakra Petch',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+ul{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+li{background:var(--panel);border:2px solid var(--line);padding:14px;display:flex;gap:12px;align-items:center}
+li img{display:block}
+article{border-top:2px solid var(--line);padding:8px 0 20px}
+li b{flex:0 0 44px;height:44px;display:grid;place-items:center;background:var(--accent);color:var(--on);font-family:'Chakra Petch',sans-serif}
+li span{display:block;color:var(--mute);font-size:.9rem}
+li.open{border-style:dashed}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:700}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);padding:9px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#result{margin-top:20px}
+.roles{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.roles legend{font-weight:700;margin-bottom:8px}
+.roles label{position:relative;display:block}
+.roles input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.roles span{display:block;pointer-events:none;background:var(--panel);border:2px solid var(--line);padding:8px 14px}
+.roles input:checked+span{background:var(--accent);color:var(--on);box-shadow:4px 4px 0 var(--line)}
+.roles input:focus-visible+span{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>SU Studios</h1>
+<p>We make VR modded APKs and VR root mods. We’re looking for people who finish what they start.</p>
+<a class="btn" href="#apply">Apply to join</a>
+
+<h2>Members</h2>
+<ul id="roster"></ul>
+<p id="none">Loading members…</p>
+
+<h2 id="apply">Application</h2>
+<p>Fill this in and send it. We’ll contact you on Discord. If you’re accepted, your username, role and Discord picture appear on this page.</p>
+<form id="form">
+<label>Username<input name="username" required maxlength="50"></label>
+<label>Discord user ID<input name="discord_id" inputmode="numeric" pattern="[0-9]{17,20}" placeholder="Discord: turn on Developer Mode, then Copy User ID" required></label>
+<fieldset class="roles"><legend>Roles (pick one or more)</legend><label><input type="checkbox" name="role" value="Mod maker"><span>Mod maker</span></label><label><input type="checkbox" name="role" value="APK modder"><span>APK modder</span></label><label><input type="checkbox" name="role" value="Root mod developer"><span>Root mod developer</span></label><label><input type="checkbox" name="role" value="Tester"><span>Tester</span></label><label><input type="checkbox" name="role" value="Skidder"><span>Skidder</span></label></fieldset>
+<label>Time you can give each week<select name="weekly_time"><option>Under 3 hours</option><option>3–8 hours</option><option>More than 8 hours</option></select></label>
+<label>Experience<textarea name="experience" maxlength="2000" rows="4" required placeholder="VR games you’ve modded, tools and languages you use"></textarea></label>
+<label>Link to your work (optional)<input name="portfolio" maxlength="300" type="url" placeholder="https://"></label>
+<label>Why do you want to join?<textarea name="why" maxlength="2000" rows="3" required></textarea></label>
+<div><button class="btn">Send application</button></div>
+<p id="status" role="status"></p>
+</form>
+<p style="margin-top:56px"><button type="button" id="staffBtn" style="font:inherit;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--mute);padding:4px 10px;cursor:pointer">staff?</button></p>
+<section id="staff" hidden>
+<form id="login"><label>Staff password<input id="pw" type="password" autocomplete="off" required></label><div><button class="btn">Open applications</button></div></form>
+<p id="staffMsg" role="status"></p>
+<div id="apps"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// Paste your Supabase values here. Never use the secret or service_role key.
+const SUPABASE_URL="https://nlxpgvkwxatmaejopxem.supabase.co";
+const SUPABASE_KEY="sb_publishable_GppixUirFetI5VwOni_eNQ_sxTB_MaW";
+$("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.target,button=form.querySelector("button");
+ const data=new FormData(form),roles=data.getAll("role");
+ if(!roles.length){$("status").textContent="Pick at least one role.";return}
+ button.disabled=true;$("status").textContent="Sending…";
+ try{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/applications",{method:"POST",
+   headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+   body:JSON.stringify({...Object.fromEntries(data),role:roles.join(", ")})});
+  if(!res.ok)throw new Error(res.status);
+  form.reset();$("status").textContent="Application sent.";
+ }catch{$("status").textContent="Your application wasn’t sent. Try again in a minute."}
+ button.disabled=false;
+});
+const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
+async function rpc(name,body={}){
+ const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status);
+ return r.json();
+}
+function avatar(p){
+ const box=el("b",(p.username[0]||"?").toUpperCase());
+ if(p.discord_id){
+  const img=new Image(44,44);img.alt="";
+  img.onload=()=>box.replaceChildren(img);
+  img.src=SUPABASE_URL+"/functions/v1/avatar?id="+encodeURIComponent(p.discord_id);
+ }
+ return box;
+}
+function card(p){
+ const li=el("li"),d=el("div");d.append(el("h3",p.username),el("span",p.role));
+ li.append(avatar(p),d);return li;
+}
+async function loadMembers(){
+ try{
+  const list=await rpc("members");
+  $("roster").replaceChildren(...list.map(card));
+  $("none").textContent=list.length?"":"No members yet. Apply below.";
+ }catch{$("none").textContent="Members couldn’t load. Refresh to try again."}
+}
+let password="";
+async function loadApps(){
+ const res=await rpc("staff_list",{pw:password});
+ if(res.error){$("staffMsg").textContent=res.error==="locked"?"Too many wrong passwords. Try again in an hour.":"Wrong password.";return}
+ $("login").hidden=true;$("pw").value="";
+ $("staffMsg").textContent=res.rows.length?"":"No applications yet.";
+ $("apps").replaceChildren(...res.rows.map(p=>{
+  const box=el("article"),top=el("ul");top.append(card(p));box.append(top);
+  for(const [label,v] of [["Status",p.status],["Discord ID",p.discord_id],["Weekly time",p.weekly_time],["Experience",p.experience],["Portfolio",p.portfolio],["Why",p.why]])
+   box.append(el("p",label+": "+(v||"none")));
+  for(const [text,decision] of [["Accept","accepted"],["Decline","declined"]]){
+   const btn=el("button",text);btn.className="btn";btn.style.marginRight="14px";
+   btn.onclick=async()=>{
+    btn.disabled=true;
+    try{
+     const r=await rpc("staff_decide",{pw:password,app_id:p.id,decision});
+     if(r.error)throw 0;
+     await loadApps();await loadMembers();
+    }catch{$("staffMsg").textContent="That didn’t save. Try again.";btn.disabled=false}
+   };
+   box.append(btn);
+  }
+  return box;
+ }));
+}
+$("staffBtn").onclick=()=>{$("staff").hidden=!$("staff").hidden};
+$("login").onsubmit=async e=>{
+ e.preventDefault();password=$("pw").value;$("staffMsg").textContent="Checking…";
+ try{await loadApps()}catch{$("staffMsg").textContent="Couldn’t connect. Try again."}
+};
+loadMembers();
+</script>
+</body>
+</html>
