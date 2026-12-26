@@ -50,9 +50,10 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 <p id="none">Loading members…</p>
 
 <h2 id="apply">Application</h2>
-<p>Fill this in and send it. We’ll contact you on Discord. If you’re accepted, your username, role and Discord picture appear on this page.</p>
+<p>Fill this in and send it. We’ll contact you on Discord. If you’re accepted, your username, role and picture appear on this page.</p>
 <form id="form">
 <label>Username<input name="username" required maxlength="50"></label>
+<label>Profile picture<input type="file" name="avatar" accept="image/*" required></label>
 <label>Discord user ID<input name="discord_id" inputmode="numeric" pattern="[0-9]{17,20}" placeholder="Discord: turn on Developer Mode, then Copy User ID" required></label>
 <fieldset class="roles"><legend>Roles (pick one or more)</legend><label><input type="checkbox" name="role" value="Mod maker"><span>Mod maker</span></label><label><input type="checkbox" name="role" value="APK modder"><span>APK modder</span></label><label><input type="checkbox" name="role" value="Root mod developer"><span>Root mod developer</span></label><label><input type="checkbox" name="role" value="Tester"><span>Tester</span></label><label><input type="checkbox" name="role" value="Skidder"><span>Skidder</span></label></fieldset>
 <label>Time you can give each week<select name="weekly_time"><option>Under 3 hours</option><option>3–8 hours</option><option>More than 8 hours</option></select></label>
@@ -80,10 +81,13 @@ $("form").addEventListener("submit",async e=>{
  const data=new FormData(form),roles=data.getAll("role");
  if(!roles.length){$("status").textContent="Pick at least one role.";return}
  button.disabled=true;$("status").textContent="Sending…";
+ let picture;
+ try{picture=await shrink(data.get("avatar"))}
+ catch{$("status").textContent="That picture couldn’t be read. Choose a JPG or PNG.";button.disabled=false;return}
  try{
   const res=await fetch(SUPABASE_URL+"/rest/v1/applications",{method:"POST",
    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-   body:JSON.stringify({...Object.fromEntries(data),role:roles.join(", ")})});
+   body:JSON.stringify({...Object.fromEntries(data),role:roles.join(", "),avatar:picture})});
   if(!res.ok)throw new Error(res.status);
   form.reset();$("status").textContent="Application sent.";
  }catch{$("status").textContent="Your application wasn’t sent. Try again in a minute."}
@@ -97,12 +101,23 @@ async function rpc(name,body={}){
 }
 function avatar(p){
  const box=el("b",(p.username[0]||"?").toUpperCase());
- if(p.discord_id){
-  const img=new Image(44,44);img.alt="";
-  img.onload=()=>box.replaceChildren(img);
-  img.src=SUPABASE_URL+"/functions/v1/avatar?id="+encodeURIComponent(p.discord_id);
- }
+ if(p.avatar){const img=new Image(44,44);img.alt="";img.src=p.avatar;box.replaceChildren(img)}
  return box;
+}
+// Crops the picture to a square and shrinks it before sending.
+function shrink(file){
+ return new Promise((done,fail)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const c=document.createElement("canvas"),s=Math.min(img.width,img.height);
+   c.width=c.height=128;
+   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,128,128);
+   g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+   URL.revokeObjectURL(url);done(c.toDataURL("image/jpeg",.85));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);fail()};
+  img.src=url;
+ });
 }
 function card(p){
  const li=el("li"),d=el("div");d.append(el("h3",p.username),el("span",p.role));
