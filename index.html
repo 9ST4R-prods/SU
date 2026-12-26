@@ -84,7 +84,7 @@ $("form").addEventListener("submit",async e=>{
  button.disabled=true;$("status").textContent="Sending…";
  let picture;
  try{picture=await shrink(data.get("avatar"))}
- catch(err){$("status").textContent=err&&err.message==="big"?"That GIF is over 1 MB. Choose a smaller one.":"That picture couldn’t be read. Choose a JPG, PNG or GIF.";button.disabled=false;return}
+ catch(err){$("status").textContent=err&&err.message==="big"?"That GIF is over 5 MB. Choose a smaller one.":"That picture couldn’t be read. Choose a JPG, PNG or GIF.";button.disabled=false;return}
  try{
   const res=await fetch(SUPABASE_URL+"/rest/v1/applications",{method:"POST",
    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -109,7 +109,7 @@ function avatar(p){
 function shrink(file){
  // GIFs are sent as they are, because redrawing one would stop it moving.
  if(file.type==="image/gif")return new Promise((done,fail)=>{
-  if(file.size>1024*1024)return fail(new Error("big"));
+  if(file.size>5*1024*1024)return fail(new Error("big"));
   const reader=new FileReader();
   reader.onload=()=>done(reader.result);reader.onerror=fail;
   reader.readAsDataURL(file);
