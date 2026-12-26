@@ -21,6 +21,7 @@ p{margin:0 0 12px;color:var(--mute);max-width:65ch}
 ul{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 li{background:var(--panel);border:2px solid var(--line);padding:14px;display:flex;gap:12px;align-items:center}
 li img{display:block}
+li span.title{color:var(--ink);font-weight:700}
 article{border-top:2px solid var(--line);padding:8px 0 20px}
 li b{flex:0 0 44px;height:44px;display:grid;place-items:center;background:var(--accent);color:var(--on);font-family:'Chakra Petch',sans-serif}
 li span{display:block;color:var(--mute);font-size:.9rem}
@@ -120,7 +121,9 @@ function shrink(file){
  });
 }
 function card(p){
- const li=el("li"),d=el("div");d.append(el("h3",p.username),el("span",p.role));
+ const li=el("li"),d=el("div");d.append(el("h3",p.username));
+ if(p.title){const t=el("span",p.title);t.className="title";d.append(t)}
+ d.append(el("span",p.role));
  li.append(avatar(p),d);return li;
 }
 async function loadMembers(){
@@ -140,6 +143,19 @@ async function loadApps(){
   const box=el("article"),top=el("ul");top.append(card(p));box.append(top);
   for(const [label,v] of [["Status",p.status],["Discord ID",p.discord_id],["Weekly time",p.weekly_time],["Experience",p.experience],["Portfolio",p.portfolio],["Why",p.why]])
    box.append(el("p",label+": "+(v||"none")));
+  if(p.status==="accepted"){
+   const label=el("label","Title"),pick=el("select");
+   for(const t of ["","Founder","Co-Founder","Lead developer","Staff"]){const o=el("option",t||"No title");o.value=t;pick.append(o)}
+   pick.value=p.title||"";
+   pick.onchange=async()=>{
+    try{
+     const r=await rpc("staff_set_title",{pw:password,app_id:p.id,new_title:pick.value});
+     if(r.error)throw 0;
+     await loadApps();await loadMembers();
+    }catch{$("staffMsg").textContent="The title didn’t save. Try again."}
+   };
+   label.append(pick);label.style.marginBottom="14px";box.append(label);
+  }
   for(const [text,decision] of [["Accept","accepted"],["Decline","declined"]]){
    const btn=el("button",text);btn.className="btn";btn.style.marginRight="14px";
    btn.onclick=async()=>{
