@@ -20,7 +20,7 @@ p{margin:0 0 12px;color:var(--mute);max-width:65ch}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
 ul{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 li{background:var(--panel);border:2px solid var(--line);padding:14px;display:flex;gap:12px;align-items:center}
-li img{display:block}
+li img{display:block;object-fit:cover}
 li span.title{color:var(--ink);font-weight:700}
 article{border-top:2px solid var(--line);padding:8px 0 20px}
 li b{flex:0 0 44px;height:44px;display:grid;place-items:center;background:var(--accent);color:var(--on);font-family:'Chakra Petch',sans-serif}
@@ -84,7 +84,7 @@ $("form").addEventListener("submit",async e=>{
  button.disabled=true;$("status").textContent="Sending…";
  let picture;
  try{picture=await shrink(data.get("avatar"))}
- catch{$("status").textContent="That picture couldn’t be read. Choose a JPG or PNG.";button.disabled=false;return}
+ catch(err){$("status").textContent=err&&err.message==="big"?"That GIF is over 1 MB. Choose a smaller one.":"That picture couldn’t be read. Choose a JPG, PNG or GIF.";button.disabled=false;return}
  try{
   const res=await fetch(SUPABASE_URL+"/rest/v1/applications",{method:"POST",
    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -107,6 +107,13 @@ function avatar(p){
 }
 // Crops the picture to a square and shrinks it before sending.
 function shrink(file){
+ // GIFs are sent as they are, because redrawing one would stop it moving.
+ if(file.type==="image/gif")return new Promise((done,fail)=>{
+  if(file.size>1024*1024)return fail(new Error("big"));
+  const reader=new FileReader();
+  reader.onload=()=>done(reader.result);reader.onerror=fail;
+  reader.readAsDataURL(file);
+ });
  return new Promise((done,fail)=>{
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{
