@@ -50,6 +50,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 <ul id="roster"></ul>
 <p id="none">Loading members…</p>
 
+<section id="applySection" hidden>
 <h2 id="apply">Application</h2>
 <p>Fill this in and send it. We’ll contact you on Discord. If you’re accepted, your username, role and picture appear on this page.</p>
 <form id="form">
@@ -64,6 +65,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 <div><button class="btn">Send application</button></div>
 <p id="status" role="status"></p>
 </form>
+</section>
 <p style="margin-top:56px"><button type="button" id="staffBtn" style="font:inherit;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--mute);padding:4px 10px;cursor:pointer">staff?</button></p>
 <section id="staff" hidden>
 <form id="login"><label>Staff password<input id="pw" type="password" autocomplete="off" required></label><div><button class="btn">Open applications</button></div></form>
@@ -182,6 +184,11 @@ $("staffBtn").onclick=()=>{$("staff").hidden=!$("staff").hidden};
 $("login").onsubmit=async e=>{
  e.preventDefault();password=$("pw").value;$("staffMsg").textContent="Checking…";
  try{await loadApps()}catch{$("staffMsg").textContent="Couldn’t connect. Try again."}
+};
+document.querySelector('a[href="#apply"]').onclick=e=>{
+ e.preventDefault();
+ $("applySection").hidden=false;
+ $("apply").scrollIntoView();
 };
 loadMembers();
 </script>
